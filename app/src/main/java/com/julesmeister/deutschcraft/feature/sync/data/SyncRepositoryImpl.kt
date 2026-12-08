@@ -22,6 +22,7 @@ import com.julesmeister.deutschcraft.feature.sync.domain.SyncChangeResponse
 import com.julesmeister.deutschcraft.feature.sync.domain.SyncDownloadResponse
 import com.julesmeister.deutschcraft.feature.sync.domain.SyncEntityType
 import com.julesmeister.deutschcraft.feature.sync.domain.SyncError
+import com.julesmeister.deutschcraft.feature.sync.domain.SyncMergePolicy
 import com.julesmeister.deutschcraft.feature.sync.domain.SyncRepository
 import com.julesmeister.deutschcraft.feature.sync.domain.SyncResult
 import com.julesmeister.deutschcraft.feature.sync.domain.SyncState
@@ -881,23 +882,13 @@ class SyncRepositoryImpl
                         change.entityId
                 )
 
-        if (local.isLocallyDirty()) {
-            return false
-        }
-
-        if (
-            local?.remoteVersion != null &&
-            local.remoteVersion >=
-            change.serverUpdatedAt
-        ) {
-            return false
-        }
-
-        if (
-            local?.updatedAt != null &&
-            local.updatedAt >
-            change.clientUpdatedAt
-        ) {
+        if (!SyncMergePolicy.shouldApplyRemote(
+            localSyncStatus = local?.syncStatus,
+            localRemoteVersion = local?.remoteVersion,
+            localUpdatedAt = local?.updatedAt,
+            remoteServerUpdatedAt = change.serverUpdatedAt,
+            remoteClientUpdatedAt = change.clientUpdatedAt
+        )) {
             return false
         }
 
@@ -1019,23 +1010,13 @@ class SyncRepositoryImpl
                         change.entityId
                 )
 
-        if (local.isLocallyDirty()) {
-            return false
-        }
-
-        if (
-            local?.remoteVersion != null &&
-            local.remoteVersion >=
-            change.serverUpdatedAt
-        ) {
-            return false
-        }
-
-        if (
-            local?.updatedAt != null &&
-            local.updatedAt >
-            change.clientUpdatedAt
-        ) {
+        if (!SyncMergePolicy.shouldApplyRemote(
+            localSyncStatus = local?.syncStatus,
+            localRemoteVersion = local?.remoteVersion,
+            localUpdatedAt = local?.updatedAt,
+            remoteServerUpdatedAt = change.serverUpdatedAt,
+            remoteClientUpdatedAt = change.clientUpdatedAt
+        )) {
             return false
         }
 
@@ -1144,23 +1125,13 @@ class SyncRepositoryImpl
                         canonicalMissionId
                 )
 
-        if (local.isLocallyDirty()) {
-            return false
-        }
-
-        if (
-            local?.remoteVersion != null &&
-            local.remoteVersion >=
-            change.serverUpdatedAt
-        ) {
-            return false
-        }
-
-        if (
-            local?.updatedAt != null &&
-            local.updatedAt >
-            change.clientUpdatedAt
-        ) {
+        if (!SyncMergePolicy.shouldApplyRemote(
+            localSyncStatus = local?.syncStatus,
+            localRemoteVersion = local?.remoteVersion,
+            localUpdatedAt = local?.updatedAt,
+            remoteServerUpdatedAt = change.serverUpdatedAt,
+            remoteClientUpdatedAt = change.clientUpdatedAt
+        )) {
             return false
         }
 
@@ -1379,17 +1350,11 @@ class SyncRepositoryImpl
                 }
 
         val normalizedProgress =
-            downloadedProgress
-                .filter { progress ->
-                    progress.objectiveId in
-                            validObjectiveIds
-                }
-                .map { progress ->
-                    progress.copy(
-                        conversationMissionId =
-                            canonicalMissionId
-                    )
-                }
+            SyncMergePolicy.normalizeObjectiveProgress(
+                canonicalMissionId = canonicalMissionId,
+                validObjectiveIds = validObjectiveIds,
+                downloadedProgress = downloadedProgress
+            )
 
         missionDao.upsertObjectiveProgressList(
             progress =
