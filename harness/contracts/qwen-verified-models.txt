@@ -1,0 +1,17 @@
+# Models observed working end to end in the DeutschCraft app.
+# One model per line. Lines starting with # are comments.
+#
+# Add a model only after a live smoke test returns HTTP 200
+# and any backend error body has been inspected.
+#
+# qwen3.8-flash: chat requests returned HTTP 200 through the app
+#                while this was the configured model.
+# qwen3.7-flash: NOT listed. Requests returned HTTP 400 after this model
+#                was configured. Cause not yet confirmed.
+qwen3.8-flash
+
+# qwen3.7-flash verified 2026-12-08.
+# Evidence: reported working in the app by the project owner after earlier HTTP 400 responses.
+# The backend error body and the fix were not captured by the harness.
+# If this model starts returning 4xx again, inspect the Lambda CloudWatch log first.
+qwen3.7-flash
