@@ -119,6 +119,7 @@ class GuestMessagePolicyTest {
 
     private val signedIn =
         AuthSession.SignedIn(
+            userId = "test-user-123",
             email = "anna@example.com",
             displayName = null,
             provider = AuthProvider.EMAIL
